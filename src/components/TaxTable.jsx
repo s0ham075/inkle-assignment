@@ -91,7 +91,7 @@ const TaxTable = () => {
                 cell: (info) => {
                     const date = info.getValue();
                     if (!date) return '-';
-                    // Format date as "Jan 20, 2025"
+
                     const dateObj = new Date(date);
                     return dateObj.toLocaleDateString('en-US', {
                         month: 'short',
@@ -102,32 +102,38 @@ const TaxTable = () => {
             },
             {
                 accessorKey: 'country',
-                header: ({ column }) => {
-                    const currentFilter = (column.getFilterValue() || []);
+                header: 'Country',
+                cell: (info) => info.getValue() || '-',
+                filterFn: (row, columnId, filterValue) => {
+                    if (!filterValue || filterValue.length === 0) return true;
+                    return filterValue.includes(row.getValue(columnId));
+                }
+            },
+            {
+                id: 'actions',
+                header: ({ table }) => {
+                    const countryColumn = table.getColumn('country');
+                    const currentFilter = (countryColumn?.getFilterValue() || []);
 
                     const toggleCountry = (countryName) => {
                         const newFilter = currentFilter.includes(countryName)
                             ? currentFilter.filter(c => c !== countryName)
                             : [...currentFilter, countryName];
-                        column.setFilterValue(newFilter.length ? newFilter : undefined);
+                        countryColumn?.setFilterValue(newFilter.length ? newFilter : undefined);
                     };
 
                     return (
-                        <div className="relative">
-                            <div className="flex items-center justify-between gap-1.5 w-full">
-                                Country
-                                <LuFilter
-                                    className={`text-base cursor-pointer transition-colors duration-200 ${currentFilter.length ? 'text-primary' : 'text-text-light-grey hover:text-primary'
-                                        }`}
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        setIsFilterOpen(!isFilterOpen);
-                                    }}
-                                />
-                            </div>
+                        <div className="relative flex justify-end">
+                            <LuFilter
+                                className={`text-base cursor-pointer transition-colors duration-200 ${currentFilter.length ? 'text-primary' : 'text-text-light-grey hover:text-primary x-42'}`}
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    setIsFilterOpen(!isFilterOpen);
+                                }}
+                            />
                             {isFilterOpen && (
                                 <div
-                                    className="absolute top-[calc(100%+8px)] right-0 bg-white rounded-lg shadow-dropdown py-2 min-w-[140px] z-[100] border border-border-lighter"
+                                    className="absolute top-[calc(100%+8px)] right-0 bg-white rounded-lg shadow-dropdown py-2 min-w-[140px] z-[100] border border-border-lighter text-left"
                                     onClick={(e) => e.stopPropagation()}
                                 >
                                     {countries.map((country) => (
@@ -146,15 +152,6 @@ const TaxTable = () => {
                         </div>
                     );
                 },
-                cell: (info) => info.getValue() || '-',
-                filterFn: (row, columnId, filterValue) => {
-                    if (!filterValue || filterValue.length === 0) return true;
-                    return filterValue.includes(row.getValue(columnId));
-                }
-            },
-            {
-                id: 'actions',
-                header: '',
                 cell: ({ row }) => (
                     <button
                         className="bg-none border-none cursor-pointer p-2 inline-flex items-center justify-center text-text-light-grey transition-all duration-200 rounded hover:text-primary hover:bg-bg-hover"
