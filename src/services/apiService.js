@@ -1,5 +1,4 @@
-const BASE_URL = 'https://685013d7e7c42cfd17974a33.mockapi.io';
-
+const BASE_URL = process.env.REACT_APP_API_BASE_URL;
 export const fetchTaxes = async () => {
   try {
     const response = await fetch(`${BASE_URL}/taxes`);
